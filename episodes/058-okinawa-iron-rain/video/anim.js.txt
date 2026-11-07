@@ -1,0 +1,69 @@
+      // ---------- ฮุก ----------
+      slam("#hook .h1", 0.08, 3.4); shake("#hook", 0.08, 26);
+      tl.to("#black", { opacity: 0, duration: 0.25 }, 0.85);
+      tl.fromTo("#flash", { opacity: 0.85 }, { opacity: 0, duration: 0.55, ease: "power2.out", immediateRender: false }, 0.85);
+      slam("#hook .h2", ck(0, 2), 2.2); shake("#hook", ck(0, 2), 14);
+      tl.to("#hook", { opacity: 0, y: -90, scale: 0.85, duration: 0.35, ease: "power2.in" }, ck(0, 4) - 0.1);
+      cam(D.CAM0, D.CAM[0], 0.85, SC[1] - 0.85 + 0.1, "sine.inOut");
+      tl.fromTo("#horizon", { opacity: 0.3 }, { opacity: 1, duration: 6, immediateRender: false }, 1.0);
+      tl.fromTo("#ringOK", { opacity: 0, attr: { r: 20 } }, { opacity: 1, attr: { r: 36 }, duration: 0.8, ease: "power2.out", immediateRender: false }, ck(0, 1));
+      tl.to("#ringOK", { attr: { r: 28 }, duration: 0.6, yoyo: true, repeat: 5, ease: "sine.inOut" }, ck(0, 1) + 0.8);
+      tl.to("#ringOK", { opacity: 0, duration: 0.4 }, SC[1] + 0.3);
+
+      for (var i = 0; i < N; i++) {
+        var s = SC[i], e = SCE[i];
+        tl.fromTo("#t" + i, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)", immediateRender: false }, i === 0 ? ck(0, 4) : s + 0.05);
+        if (i < N - 1) tl.set("#t" + i, { opacity: 0 }, e - 0.05);
+        if (i > 0) cam(D.CAM[i - 1], D.CAM[i], s - 0.1, 1.6);
+        if (document.getElementById("vg" + i)) {
+          tl.fromTo("#vg" + i, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.5)", immediateRender: false }, s + 0.2);
+          if (i < N - 1) tl.to("#vg" + i, { opacity: 0, y: 40, duration: 0.3, ease: "power2.in" }, e - 0.3);
+        }
+      }
+
+      D.STANDS.forEach(function (st) {
+        st.show.forEach(function (w) {
+          tl.set("#" + st.id, { left: w[3], top: w[4] }, w[1] - 0.01);
+          tl.fromTo("#" + st.id, { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, w[1]);
+          tl.fromTo("#" + st.id + " .an", { scale: 0, y: -160 }, { scale: 1, y: 0, duration: 0.6, ease: "bounce.out", immediateRender: false }, w[1]);
+          tl.to("#" + st.id, { opacity: 0, duration: 0.25 }, w[2]);
+        });
+      });
+
+      // ฉาก 1: กระสุนเรือรบ + จุดระเบิด + 13,000 ตัน
+      tl.set(".shell", { opacity: 1 }, SC[1] + 0.5);
+      tl.fromTo(".shell", { attr: { "stroke-dashoffset": 60 } }, { attr: { "stroke-dashoffset": -60 }, duration: 5.0, ease: "none", stagger: 0.12, immediateRender: false }, SC[1] + 0.5);
+      tl.to(".shell", { opacity: 0, duration: 0.3 }, SCE[1] - 0.2);
+      function booms(t0, n, gap) {
+        document.querySelectorAll(".imp").forEach(function (el, k) {
+          if (k >= n) return;
+          tl.fromTo(el, { opacity: 0, attr: { r: 0 } }, { opacity: 1, attr: { r: 3.2 }, duration: 0.18, ease: "power3.out", immediateRender: false }, t0 + k * gap);
+          tl.to(el, { opacity: 0, attr: { r: 5 }, duration: 0.5 }, t0 + k * gap + 0.18);
+        });
+      }
+      booms(SC[1] + 1.0, 10, 0.35); booms(SC[1] + 4.6, 10, 0.3);
+      tl.fromTo("#big", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)", immediateRender: false }, ck(1, 5));
+      tl.to("#big", { opacity: 0, y: -60, duration: 0.3 }, SCE[1] - 0.2);
+      // ฉาก 2: ทิ้งระเบิดจากฟ้า
+      booms(SC[2] + 1.4, 10, 0.22); booms(SC[2] + 4.0, 10, 0.2);
+      tl.fromTo("#isl", { attr: { "fill-opacity": 1 } }, { attr: { "fill-opacity": 0.6 }, duration: 0.5, yoyo: true, repeat: 7, ease: "sine.inOut", immediateRender: false }, SC[2] + 1.0);
+      // ฉาก 3: เครามะ
+      tl.fromTo("#ringKE", { opacity: 0, attr: { r: 3 } }, { opacity: 1, attr: { r: 8 }, duration: 0.8, ease: "power2.out", immediateRender: false }, SC[3] + 0.6);
+      tl.to("#ringKE", { attr: { r: 6 }, duration: 0.6, yoyo: true, repeat: 4, ease: "sine.inOut" }, SC[3] + 1.4);
+      tl.to("#ringKE", { opacity: 0, duration: 0.3 }, SCE[3] - 0.2);
+      // ฉาก 4: กองเรือเข้าชายหาด
+      tl.set("#beach", { opacity: 1 }, SC[4] + 0.6);
+      tl.fromTo("#beach", { attr: { "stroke-width": 3 } }, { attr: { "stroke-width": 12 }, duration: 0.5, yoyo: true, repeat: 9, ease: "sine.inOut", immediateRender: false }, SC[4] + 0.6);
+      document.querySelectorAll(".fl").forEach(function (el, k) {
+        var cx0 = +el.getAttribute("cx"), cy0 = +el.getAttribute("cy");
+        tl.fromTo(el, { opacity: 0, attr: { r: 0, cx: cx0, cy: cy0 } }, { opacity: 1, attr: { r: 1.1, cx: cx0 + 6.5, cy: cy0 + 0.9 + (k % 3) * 0.8 }, duration: 3.6, ease: "power1.in", immediateRender: false }, ck(4, 2) + k * 0.08);
+        tl.to(el, { opacity: 0, duration: 0.3 }, SCE[4] - 0.2);
+      });
+      tl.fromTo("#stamp", { opacity: 0, scale: 2.6, rotation: -7 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.22, ease: "power4.out", immediateRender: false }, ck(4, 0));
+      shake("#stamp", ck(4, 0), 18);
+      tl.to("#stamp", { opacity: 0, y: -50, duration: 0.3 }, ck(4, 2) - 0.1);
+      tl.fromTo("#big4", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)", immediateRender: false }, ck(4, 4));
+      tl.to("#big4", { opacity: 0, y: -60, duration: 0.3 }, SCE[4] - 0.2);
+      // ฉาก 5: ถอยกล้อง เกาะแดง
+      tl.to("#isl", { attr: { fill: "#e0553a" }, duration: 1.2 }, SC[5] + 0.3);
+

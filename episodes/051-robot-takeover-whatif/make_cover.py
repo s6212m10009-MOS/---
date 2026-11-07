@@ -1,6 +1,6 @@
-"""ปกตอน 044 (9:16): แผนที่โลกเต็มจอ + ไฟระเบิด + ถ้าโลกเกิด มหันตภัย WHAT IF?
+"""ปกตอน 051 (9:16): แผนที่โลก + หุ่นยนต์ยักษ์ตาแดง + ถ้าหุ่นยนต์ ครองโลก WHAT IF?
   python make_cover.py && cd cover && npx hyperframes snapshot --at 0 -o ../snapcover"""
-import shutil
+import re, shutil
 from pathlib import Path
 H = Path(__file__).resolve().parent
 C = H / "cover"
@@ -14,6 +14,7 @@ K = 1.2 * 1080 / 3600 * 3.6  # earth.jpg ถูกใช้ที่ 8192px: ข
 W = 8192 * 0.55; Hh = 4096 * 0.55   # ภาพ 4506x2253 (สูง > 1920)
 bx = (25 + 180) / 360 * W - 540
 by = 120
+ROBOT = re.search(r'<g id="m3">(.*?)</g></g>', (H / 'video' / 'index.html').read_text(encoding='utf-8'), re.S).group(1) + '</g>'
 html = '''<!doctype html>
 <html lang="th"><head><meta charset="UTF-8" />
 <style>
@@ -28,9 +29,9 @@ body { margin:0; width:1080px; height:1920px; overflow:hidden; font-family:"Kani
 .fire { left:90px; top:980px; width:900px; height:900px; border-radius:50%; background: radial-gradient(circle, #fff 0%, #ffd23f 22%, #ff4b1a 48%, rgba(255,75,26,0) 70%); opacity:.9; }
 .red { inset:0; background: rgba(193,18,31,.22); }
 .t { left:0; width:1080px; text-align:center; font-weight:800; line-height:1.02; -webkit-text-stroke:28px var(--ink); paint-order:stroke fill; white-space:nowrap; }
-.t0 { top:260px; font-size:130px; color:#fff; }
-.t1 { top:410px; font-size:230px; color:var(--yellow); }
-.t2 { top:650px; font-size:200px; color:var(--red); }
+.t0 { top:230px; font-size:130px; color:#fff; }
+.t1 { top:370px; font-size:215px; color:var(--yellow); }
+.t2 { top:600px; font-size:180px; color:var(--red); }
 .sub { left:0; top:1650px; width:1080px; text-align:center; font-size:62px; font-weight:800; color:#fff; -webkit-text-stroke:12px var(--ink); paint-order:stroke fill; }
 .brand { left:0; top:1790px; width:1080px; text-align:center; font-size:46px; font-weight:800; color:var(--yellow); -webkit-text-stroke:10px var(--ink); paint-order:stroke fill; }
 #wm { left:36px; top:40px; width:130px; height:130px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
@@ -39,16 +40,17 @@ body { margin:0; width:1080px; height:1920px; overflow:hidden; font-family:"Kani
   <div class="abs" id="map"></div>
   <div class="abs red"></div>
   <div class="abs fire"></div>
+  <svg class="abs" style="left:0;top:0" viewBox="0 0 1080 1920" width="1080" height="1920"><g transform="translate(540,1620) scale(1.3)">%R%</g></svg>
   <div class="abs vig"></div>
   <img class="abs" id="wm" src="assets/watermark.png" />
-  <div class="abs t t0">ถ้าโลกเกิด</div>
-  <div class="abs t t1">มหันตภัย</div>
+  <div class="abs t t0">ถ้าหุ่นยนต์</div>
+  <div class="abs t t1">ครองโลก</div>
   <div class="abs t t2">WHAT IF?</div>
-  <div class="abs sub">AI ชี้ 5 ชาติที่รอดได้</div>
+  <div class="abs sub">คนไทยจะเจออะไรก่อน?</div>
   <div class="abs brand">เล่าไม่รู้บ้าง...รู้บ้าง</div>
 </div>
 <script>window.__timelines = window.__timelines || {}; window.__timelines["main"] = { duration: function () { return 1; }, pause: function () {}, seek: function () {}, time: function () { return 0; } };</script>
 </body></html>'''
-html = html.replace("%W%", f"{W:.0f}").replace("%H%", f"{Hh:.0f}").replace("%BX%", f"{bx:.0f}").replace("%BY%", f"{by:.0f}")
+html = html.replace("%R%", ROBOT).replace("%W%", f"{W:.0f}").replace("%H%", f"{Hh:.0f}").replace("%BX%", f"{bx:.0f}").replace("%BY%", f"{by:.0f}")
 (C / "index.html").write_text(html, encoding="utf-8")
 print("cover ok")

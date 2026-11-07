@@ -1,0 +1,26 @@
+"""ซับของตอน 136 ลอยกระทงดิจิทัล — CAPS = ท่อนซับ (ไทย, อังกฤษ) [ ] = เน้นเหลือง เรียงตามบรรทัด "> " ใน script.md"""
+CAPS = [
+    [("คืนลอยกระทง", "Loy Krathong night"), ("คนยืน[เต็มท่าน้ำ]", "the pier is packed"), ("ทั้งที่[ไม่มีกระทงสักใบ]แตะน้ำ", "yet not one krathong touches the water")],
+    [("ถ้า[ครอบครัวคุณ]", "if your family"), ("และทั้งกรุงเทพฯ [ลอยบนจอหมด]", "and all of Bangkok float on screens"),
+     ("[ตีห้า]เช้าวันต่อมา", "at 5 a.m. next morning"), ("[ใครจะรู้ตัวก่อน]", "who notices first?"), ("ดูให้ถึง[ตอนฟ้าสาง]", "watch until dawn")],
+    [("[สมมุติ]ว่าปีนี้", "suppose this year"), ("กรุงเทพฯ ตกลงกันว่า", "Bangkok agrees"), ("จะ[ลอยกระทงบนจอ]ทั้งเมือง", "to float krathongs on screens"),
+     ("แต่ก่อนฟ้าจะมืด", "but before dark"), ("มี[คนแรกที่รู้สึก]แล้ว", "someone already feels it")],
+    [("ป้าแผง[กระทงใบตอง]", "the banana-leaf krathong seller"), ("พับใบตองมาตั้งแต่[ตีสี่]", "folding leaves since 4 a.m."),
+     ("ปกติหัวค่ำ[ก็ขายเกือบหมด]", "usually sold out by evening"), ("ปีนี้คนเดินผ่าน", "this year people walk past"), ("[ก้มดูแต่มือถือ]", "eyes on their phones")],
+    [("[สองทุ่ม]", "8 p.m."), ("ครอบครัวหนึ่ง[พาลูกมาลอยครั้งแรก]", "a family brings their child for the first time"),
+     ("ทุกคน[กดปุ่มพร้อมกัน]", "everyone taps at once"), ("กระทงแสงลอยบนจอ", "light krathongs float on screen"),
+     ("ลูกชี้ลงน้ำ แล้วถามว่า", "the child points at the water"), ("[แล้วกระทงของหนูอยู่ไหน]", "so where is my krathong?")],
+    [("[ตีห้า] เรือเก็บขยะออกมาตามเดิม", "5 a.m., the cleanup boat goes out"), ("คนเรือหย่อนตาข่าย", "the crew drops the net"),
+     ("ลงจุดที่ทุกปี[กระทงลอยแน่น]", "where krathongs pack the river every year"), ("จนมองไม่เห็นน้ำ", "you can't see the water"),
+     ("แล้วยกขึ้นมา", "then lifts it"), ("[ว่างเปล่า]", "empty")],
+    [("คนที่รู้ตัวก่อน [คือคนเรือ]", "the first to notice: the boat crew"), ("เพราะปีที่แล้ว กทม.", "because last year Bangkok"),
+     ("เก็บกระทงได้ [กว่า 390,000 ใบ]", "collected over 390,000 krathongs"), ("ในคืนเดียว", "in one night"),
+     ("ขณะที่ลอยออนไลน์", "while online floats"), ("มีแค่ราว [23,000 ใบ]", "were only about 23,000")],
+    [("แม่น้ำ[สะอาดขึ้นทันที]", "the river is cleaner at once"), ("แต่[ป้าขายไม่ได้]", "but the seller sells nothing"),
+     ("และเด็กคนหนึ่ง", "and one child"), ("[ไม่มีความทรงจำแรก]ที่ริมน้ำ", "has no first memory by the water")],
+    [("ทางกลางที่ทำได้คืนนี้", "a middle way tonight"), ("[ลอยใบเดียวทั้งบ้าน]", "one krathong per family"),
+     ("ใช้[ใบตอง]หรือวัสดุธรรมชาติ", "banana leaf or natural materials"), ("[ไม่ใช้โฟม]", "no foam"), ("และ[ซื้อจากแผงป้า]แถวบ้าน", "buy from a local seller")],
+    [("ถ้าปีหน้าเลือกได้", "if you could choose next year"), ("[คุณ]อยากลอยบนจอ", "would you float on a screen"),
+     ("หรือ[ลอยกระทงจริงใบเดียวทั้งบ้าน]", "or one real krathong for the family?"), ("[เมนต์บอกเหตุผล]หน่อย", "tell us why")],
+]
+assert len(CAPS) == 10

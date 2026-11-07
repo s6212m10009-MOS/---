@@ -21,7 +21,7 @@ assert len(rows) == N, len(rows)
 
 def chunk(text, limit=17):
     parts, cur = [], ""
-    for w in text.split(" "):
+    for w in re.findall(r"\S*\[[^\]]*\]\S*|\S+", text):  # ไม่ตัดคำกลางวงเล็บไฮไลต์
         if cur and len(re.sub(r"[\[\]]", "", cur + " " + w)) > limit:
             parts.append(cur); cur = w
         else:
@@ -134,15 +134,15 @@ def robot(x, y, s=1.0, idn="", eye="#ff2a2a", body="#aeb6c4"):
 
 def job(x, label, idn):
     return W(idn, f'<rect x="{x}" y="250" width="280" height="130" rx="16" fill="#fff" stroke="{INK}" stroke-width="7"/>'
-             f'<text x="{x+140}" y="330" font-size="42" font-weight="800" fill="{INK}" text-anchor="middle" font-family="Kanit">{label}</text>'
-             f'<path d="M{x+36},276 L{x+244},356 M{x+244},276 L{x+36},356" stroke="#e0243a" stroke-width="15" stroke-linecap="round"/>')
+             f'<path d="M{x+36},276 L{x+244},356 M{x+244},276 L{x+36},356" stroke="#e0243a" stroke-width="13" stroke-linecap="round" opacity=".75"/>'
+             f'<text x="{x+140}" y="330" font-size="44" font-weight="800" fill="{INK}" text-anchor="middle" font-family="Kanit" stroke="#fff" stroke-width="12" paint-order="stroke" stroke-linejoin="round">{label}</text>')
 
 
 VIG = {
     1: W("v1h", txt(480, 70, "ส่งมอบทั่วโลก ครึ่งแรกปี 2569", 46) + txt(480, 215, "~19,100 ตัว", 135, "#ffd23f"))
        + W("v1g", txt(480, 295, "โตเกือบ 4 เท่า", 56, "#ff8a75"))
        + W("v1b", f'<rect x="60" y="335" width="840" height="84" rx="16" fill="#31343d" stroke="#fff" stroke-width="6"/><rect id="v1fill" x="60" y="335" width="815" height="84" rx="16" fill="#e0243a" stroke="#fff" stroke-width="6"/>' + txt(470, 395, "ผู้ผลิตจีน กว่า 97%", 54))
-       + "".join(robot(180 + k * 150, 660, 0.58, f"v1r{k}") for k in range(5)),
+       + "".join(robot(180 + k * 150, 625, 0.52, f"v1r{k}") for k in range(5)),
     2: W("v2h", txt(480, 70, "AI อาจกระทบแรงงานไทย", 52) + txt(480, 225, "8.7 ล้านคน", 150, "#ffd23f"))
        + "".join(stick(160 + k * 160, 370, 1.05, f"v2p{k}", "#ff4b3a" if k == 2 else "#fff") for k in range(5))
        + W("v2t", txt(480, 510, "ราว 1 ใน 5 ของแรงงานทั้งประเทศ", 44, "#9fd8ff")),
@@ -153,6 +153,7 @@ VIG = {
        + W("v4e", stick(250, 400, 1.3, "", "#fff") + '<path d="M292,395 q24,-16 30,10 V505" fill="none" stroke="#f5a623" stroke-width="10" stroke-linecap="round"/>')
        + robot(690, 505, 0.85, "v4r", "#25d0ff")
        + W("v4l", '<path d="M360,420 H540" stroke="#ffd23f" stroke-width="10" stroke-dasharray="20 14" stroke-linecap="round"/><path d="M360,420 l24,-16 M360,420 l24,16" stroke="#ffd23f" stroke-width="10" stroke-linecap="round"/>' + txt(460, 365, "งานหนักขาดคน", 46)),
+    5: robot(480, 400, 1.15, "v5r", "#ffd23f") + W("v5q", txt(480, 505, "ใครเป็นเจ้าของมัน?", 80, "#ffd23f")),
 }
 VGS = "\n".join(f'<div id="vg{i}" class="vg"><svg viewBox="0 0 960 520" width="960" height="520">{VIG[i]}</svg></div>' for i in VIG)
 
