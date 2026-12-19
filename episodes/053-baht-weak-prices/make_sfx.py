@@ -95,15 +95,21 @@ music *= np.clip(t / 1.5, 0, 1) * np.clip((TOTAL - t) / 2.0, 0, 1)
 music /= np.abs(music).max()
 
 # เสียงพากย์ + ducking
-raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(V / "audio_el" / "vo.wav"), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"])
-vo = np.frombuffer(raw, dtype="<f4").astype(np.float64)[:n]
+VO = V / "audio_el" / "vo.wav"
+if VO.exists():
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(VO), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"])
+    vo = np.frombuffer(raw, dtype="<f4").astype(np.float64)[:n]
+else:  # ยังไม่มีเสียงพากย์: ทำพรีวิวเพลง+SFX อย่างเดียว
+    print("ไม่พบ vo.wav — มิกซ์เพลง+SFX อย่างเดียว (พรีวิว)")
+    vo = np.zeros(0)
 vo = np.pad(vo, (0, n - len(vo)))
-env = np.convolve(np.abs(vo), np.ones(int(SR * .25)) / int(SR * .25), mode="same")
+env = np.convolve(np.abs(vo) + 1e-9, np.ones(int(SR * .25)) / int(SR * .25), mode="same")
 duck = 1 - .6 * np.clip(env / (env.max() * .15), 0, 1)
 duck = np.convolve(duck, np.ones(int(SR * .15)) / int(SR * .15), mode="same")
 out = vo * 1.0 + music * .16 * duck + sfx * .9
 out = out / max(np.abs(out).max(), 1e-9) * .95
 st = np.stack([out, out], 1)
+(V / "audio_el").mkdir(parents=True, exist_ok=True)
 with wave.open(str(V / "audio_el" / "mix.wav"), "wb") as w:
     w.setparams((2, 2, SR, 0, "NONE", "not compressed"))
     w.writeframes((st * 32767).astype("<i2").tobytes())
