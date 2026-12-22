@@ -138,6 +138,6 @@ if a.mux:
     fl = fc + ",aresample=48000"
     r = subprocess.run(["ffmpeg", "-hide_banner", *inp, "-filter_complex", fl + ",loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[o]", "-map", "[o]", "-f", "null", "-"], capture_output=True, text=True).stderr
     j = json.loads(r[r.rindex("{"):r.rindex("}") + 1])
-    ln = f",loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']},aresample=48000[o]"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", fl + ln, "-map", "0:v", "-map", "[o]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", a.mux], check=True)
+    ln = f",loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']},aresample=48000,alimiter=limit=.75:level=false:attack=2:release=60[o]"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", fl + ln, "-map", "0:v", "-map", "[o]", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", a.mux], check=True)
     print("เขียน", a.mux)
