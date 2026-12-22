@@ -62,30 +62,33 @@ def sizzle(d):
 put(sfx, 0, sizzle(S[1] + .1), .9); put(sfx, .02, thud(), .8); put(sfx, Q[0][1], thud(), .7)
 for s in S[1:]:
     put(sfx, s - .22, whoosh(.55), .55)
-for i in range(25):
-    put(sfx, Q[1][1] + .05 + i * .035, tick(1500 + i * 70), .5)
-put(sfx, Q[1][0], pop(), .7); put(sfx, Q[1][4], thud(), .8)
-for k in range(1, 5):
-    put(sfx, Q[2][k] - .08, pop(420 + 60 * k), .8)
-put(sfx, Q[2][4], sizzle(max(.6, S[3] - Q[2][4])), .5)
+put(sfx, Q[0][2] - .1, whoosh(1.8), .8); put(sfx, Q[0][2] + 1.5, thud(), .8)      # ดิ่งลงบ้าน
+put(sfx, Q[1][0], pop(), .7)
+for i in range(14):                              # ลูกศรวัดความกว้างเส้นผม
+    put(sfx, Q[1][1] + .1 + i * .035, tick(1500 + i * 90), .5)
+for k in (2, 3):                                 # ซูมเข้าเมือง / เข้าสนามบอล
+    put(sfx, Q[1][k] - .15, whoosh(1.0), .7); put(sfx, Q[1][k] + .7, thud(), .7)
+for k in (1, 2, 3, 5, 6, 7):
+    put(sfx, Q[2][k] - .08, pop(400 + 50 * k), .8)
+put(sfx, Q[2][4] - .1, whoosh(1.1), .7)
+put(sfx, Q[2][7], sizzle(max(.6, S[3] - Q[2][7])), .5)
 for at in (Q[3][1], Q[3][3], Q[3][3] + .45):
     put(sfx, at, pop(360), .7)
 for i in range(int((S[4] - Q[3][2]) / .8)):      # หัวใจเต้น
     put(sfx, Q[3][2] + i * .8, thud(), .32); put(sfx, Q[3][2] + i * .8 + .2, thud(), .2)
 put(sfx, Q[4][0], thud(), 1.0); put(sfx, Q[4][1] + .1, pop(480), .6); put(sfx, Q[4][1] + .3, pop(560), .6); put(sfx, Q[4][2], bell(784), .5)
-k = S[5] + .25; g = .05
-while k < Q[5][1] + .3:                         # เข็มทิศหมุนแล้วหยุด
-    put(sfx, k, tick(1900), .55); k += g; g *= 1.12
-put(sfx, S[5] + .85, whoosh(.3), .5); put(sfx, Q[5][1] + .35, bell(1174), .55); put(sfx, Q[5][2], pop(600), .6)
+for i in range(8):                              # หมุดปักทั่วโลก
+    put(sfx, S[5] + .75 + i * .07, pop(480 + 45 * i), .35)
+put(sfx, S[5] + 1.0, whoosh(.3), .5); put(sfx, Q[5][1], bell(1174), .5); put(sfx, Q[5][2], bell(1397), .5)
 for i, q in enumerate(Q[6]):
     put(sfx, q - .03, bell([784, 880, 988, 1047, 1174][i], .9), .42); put(sfx, q - .05, pop(500), .4)
 for i in range(1, 4):
     put(sfx, Q[7][i] - .05, pop(440 + 90 * i), .8)
 put(sfx, TOTAL - 1.55, bell(1174, 1.5), .4); put(sfx, TOTAL - 1.5, sizzle(1.5), .7)
 
-# ---------- เพลง: ไมเนอร์ 100 BPM กลองนุ่ม + มาริมบา + แพด ----------
-B = 60 / 100
-CH = [(50, 57, 62, 65), (46, 53, 58, 62), (53, 57, 60, 65), (48, 55, 60, 64)]   # Dm Bb F C
+# ---------- เพลง: เมเจอร์ 112 BPM กลองนุ่ม + มาริมบา + แพด ----------
+B = 60 / 112
+CH = [(50, 57, 62, 66), (47, 54, 59, 62), (43, 55, 59, 62), (45, 57, 61, 64)]   # D Bm G A
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 turn, calm = S[4], S[6]
 
