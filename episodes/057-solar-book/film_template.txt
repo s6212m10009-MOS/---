@@ -221,9 +221,17 @@ const S=[
 (q,t,V)=>{['แผงมี มอก.','อินเวอร์เตอร์อยู่ในรายชื่อ','รู้จุดเจาะหลังคา','เห็นรูปหัวต่อ','ตู้ป้องกันครบ 3 อย่าง','รู้จุดปิดระบบ','ประกันครบ 3 ใบ'].forEach((s,i)=>{const y=462+i*128,u=q(i+2,.35),e=cl(q(0,.9)*3-i*.3);at(0,y,1,()=>{rr(120,-52,890,108,18,u>0?'#E9F4DF':'#FBF3DF');box(120,-52,890,108,18,u>0?GRN:'#D8CBA8',5);box(148,-34,72,72,14,INK,6);if(u>0)L(GRN,17,[[160,0],[182,24],[182+44*back(u),24-62*back(u)]]);txt(s,250,22,58,INK,{al:'left'})},0,e*FOLD)});
  if(q(1)>0&&q(2)<=0)stamp('แคปเลย!',810,1120,96,q(1,.3),RED,-.12)}
 ];
+// ปกหลัง: บริการของเจ้าของช่อง
+const LOGO=new Image();LOGO.src='__LOGO__';
+function backCover(l,q,t){c.drawImage(sheetBg(2,'#12301C'),0,0);c.save();c.beginPath();c.rect(PX,PY,PW,PH);c.clip();box(PX+40,PY+44,PW-84,PH-88,10,'#D9A441',4);
+ const u=back(q(0,.5)),e=cl(q(2,.4));at(555,232,1,()=>{rr(-300,-46,600,78,39,'#D9A441');txt('โฆษณา · ธุรกิจของช่องเราเอง',0,8,42,'#12301C',{f:'An'})});
+ at(555,800,mix(.82,1,u)*(1+.025*Math.sin(Math.PI*e)),()=>{c.globalAlpha=cl(q(0,.3));c.drawImage(LOGO,-440,-480,880,880);c.globalAlpha=1});
+ [['เขียนแบบ',3],['เซ็นแบบ',3],['ยื่นการไฟฟ้า',4]].forEach(([s,k],i)=>{const v=back(cl(q(k,.75)*(i==1?1.6:2.2)-(i==1?.6:0)));at([278,520,798][i],1330,v,()=>{const w=[232,216,304][i];rr(-w/2,-50,w,92,18,CR);txt(s,0,13,44,'#12301C')})});
+ const w=l.cap;let k=Math.max(0,l.cues.findLastIndex(e=>t>=e-.04));cap(w[k],1520,CR,cl((t-l.cues[k])/.12+.55),555,820);c.restore()}
 function page(j,t){const l=D.lines[j],q=(k,d=.001)=>k>=l.cues.length?0:cl((t-l.cues[k]+.08)/d),V=(a,b)=>back(q(a,.45))*(1-(b==null?0:ss(q(b,.3))));
- FOLD=j?1-ss((t-l.end-.02)/.3):1;if(j==12)FOLD=1;DARK=j==9?1:0;
+ FOLD=j?1-ss((t-l.end-.02)/.3):1;if(j>11)FOLD=1;DARK=j==9?1:0;
  if(!j){S[0](q,t,V);const w=l.cap,k=Math.max(0,l.cues.findLastIndex(e=>t>=e-.04));cap(w[k],1560,CR,cl((t-l.cues[k])/.12+.55),588,740);return}
+ if(j==13){backCover(l,q,t);return}
  c.drawImage(sheetBg(DARK,DARK?'#2A1114':'#F8EED6'),0,0);
  c.save();c.beginPath();c.rect(PX,PY,PW,PH);c.clip();at(180,232,1,()=>{rr(-66,-44,150,76,12,COL[j]);txt(j==12?'จบเล่ม':'หน้า '+j,9,10,j==12?40:46,CR)});txt('เล่าไม่รู้บ้าง...รู้บ้าง',1000,238,34,DARK?'#C9A58E':'#A08E6C',{al:'right'});
  c.font='92px Ka';const tw=Math.min(1,840/c.measureText(TITLE[j]).width);txt(TITLE[j],555,366,92*tw,ink());S[j](q,t,V);
@@ -241,5 +249,5 @@ window.__draw=t=>{TT=t;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;let i=0;while
  c.drawImage(wood(),0,0);c.save();c.translate(540,960);c.rotate(Math.sin(t*.31)*.003);const z=1+.006*Math.sin(t*.23);c.scale(z,z);c.translate(-540,-960);
  P('rgba(15,6,1,.5)',()=>c.roundRect(PX+14,PY+26,PW+34,PH+44,20));if(i||1){P('#0D2C30',()=>c.roundRect(PX-14,PY-14,PW+44,PH+44,16))}stack(i);
  page(i,t);if(p<1){const g=LF.getContext('2d');g.clearRect(0,0,W,H);on(LF,()=>page(i-1,t));FOLD=1;leaf(LF,p,i==1?'#E8D9B4':'#F1E5C6',i==1)}c.restore()};
-Promise.all(['80px Ka','700 74px An','60px Ma'].map(f=>document.fonts.load(f,'กขธ0A'))).then(()=>{__draw(0);window.__ready=true});
+Promise.all([LOGO.decode(),...['80px Ka','700 74px An','60px Ma'].map(f=>document.fonts.load(f,'กขธ0A'))]).then(()=>{__draw(0);window.__ready=true});
 </script>

@@ -4,12 +4,13 @@
   python make_book.py
   node ~/.claude/skills/motion-kit/render/render.mjs film.html out.mp4 --no-audio
 """
-import json, urllib.request
+import base64, json, urllib.request
 from pathlib import Path
 
 H = Path(__file__).resolve().parent
 LEAD, GAP, TAIL, CPS, PAUSE = .25, .95, 3.0, 14.6, .1
 FONTS = {"Kanit.ttf": "kanit/Kanit-ExtraBold.ttf", "Anuphan.ttf": "anuphan/Anuphan%5Bwght%5D.ttf", "Mali.ttf": "mali/Mali-Bold.ttf"}
+LOGO = "data:image/svg+xml;base64," + base64.b64encode((H.parents[1] / "channel-assets/khananfai168/khananfai168-logo-dark.svg").read_bytes()).decode()
 # หน้าละ (บทพูด, ซับ) แบ่งท่อนด้วย | ให้จำนวนเท่ากัน ; ซับไม่ใส่ = ใช้บทพูด
 LINES = [
     ("โซลาร์บนหลังคาบ้านคุณ|ไม่ได้มีแค่แผง|มันมีอีกหลายชิ้น|ที่ช่างอาจไม่ได้เล่าให้ฟัง|วันนี้เปิดดูทีละหน้า|ว่าในโครงการโซลาร์ภาคประชาชน|เราจะได้อะไรขึ้นไปอยู่บนหลังคา",),
@@ -33,6 +34,9 @@ LINES = [
      "ชิ้นสุดท้าย มิเตอร์ใหม่|นับทั้งไฟที่ซื้อและไฟที่ขาย|มีข่าวว่าโครงการติดให้ฟรี|ส่วนกระดาษที่สำคัญเท่าอุปกรณ์|คือสัญญา|สัญญามาตรฐานของการไฟฟ้านครหลวง|ให้ประกันงานติดตั้ง 7 ปี|และล้างแผงให้อย่างน้อยปีละครั้ง|แต่ประกันงาน|ไม่ใช่ประกันแผง|และไม่ใช่ประกันอินเวอร์เตอร์|ถามช่างว่า|ประกัน 3 ใบนี้ ใบละกี่ปี|ใครรับเคลม"),
     ("พลิกมาหน้าสุดท้าย|แคปหน้าจอไว้เลย|แผงมี มอก.|อินเวอร์เตอร์อยู่ในรายชื่อ|รู้จุดเจาะ|เห็นรูปหัวต่อ|ตู้ป้องกันครบ|รู้จุดปิดระบบ|และได้ประกันครบสามใบ|ช่างที่ดีจะตอบได้ทุกข้อ|และไม่รำคาญที่เราถาม|บ้านคุณติดหรือยัง|ติดข้อไหน คอมเมนต์ไว้|เดี๋ยวมาเปิดหน้าต่อไปด้วยกัน",
      "พลิกมาหน้าสุดท้าย|แคปหน้าจอไว้เลย|แผงมี มอก.|อินเวอร์เตอร์อยู่ในรายชื่อ|รู้จุดเจาะ|เห็นรูปหัวต่อ|ตู้ป้องกันครบ|รู้จุดปิดระบบ|และได้ประกันครบ 3 ใบ|ช่างที่ดีจะตอบได้ทุกข้อ|และไม่รำคาญที่เราถาม|บ้านคุณติดหรือยัง?|ติดข้อไหน คอมเมนต์ไว้|เดี๋ยวมาเปิดหน้าต่อไปด้วยกัน"),
+    # ปกหลัง: โฆษณาธุรกิจของเจ้าของช่อง
+    ("ส่วนเอกสารขอขนานไฟ|ถ้าไม่อยากวิ่งเอง|ขนานไฟหนึ่งหกแปด|รับเขียนแบบ เซ็นแบบ|ยื่นการไฟฟ้าให้|บอกตรงๆ อันนี้ธุรกิจของช่องเราเอง|ทักมาถามก่อนได้",
+     "ส่วนเอกสารขอขนานไฟ|ถ้าไม่อยากวิ่งเอง|ขนานไฟ 168|รับเขียนแบบ เซ็นแบบ|ยื่นการไฟฟ้าให้|บอกตรง ๆ อันนี้ธุรกิจของช่องเราเอง|ทักมาถามก่อนได้"),
 ]
 
 
@@ -50,7 +54,7 @@ def main():
     for name, src in FONTS.items():
         (H / "fonts").mkdir(exist_ok=True)
         if not (H / "fonts" / name).exists(): urllib.request.urlretrieve(f"https://raw.githubusercontent.com/google/fonts/main/ofl/{src}", H / "fonts" / name)
-    (H / "film.html").write_text((H / "film_template.txt").read_text(encoding="utf-8").replace("__DATA__", data), encoding="utf-8")
+    (H / "film.html").write_text((H / "film_template.txt").read_text(encoding="utf-8").replace("__DATA__", data).replace("__LOGO__", LOGO), encoding="utf-8")
     print("total", total, "ตัวอักษรที่จะใช้ทำเสียง", sum(len(l[0].replace("|", " ")) for l in LINES))
 
 
