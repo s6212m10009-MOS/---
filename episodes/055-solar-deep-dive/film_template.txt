@@ -1,0 +1,111 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Ka;src:url(fonts/Kanit.ttf)}
+@font-face{font-family:An;src:url(fonts/Anuphan.ttf);font-weight:100 700}
+body{margin:0;background:#000}canvas{display:block}</style><canvas id=c width=1080 height=1920></canvas><script>
+const D=__DATA__,W=1080,H=1920,SX=1500,c=document.getElementById('c').getContext('2d');
+const INK='#16282B',CR='#FBF3DF',PA='#F1E6CB',RED='#DB3A2B',YEL='#FFCF3A',GRN='#1F8F63',BLU='#23659E',MUT='#7C8583',BG='#1D4245';
+window.__meta={W,H,FPS:30,DURATION:D.total};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=x=>{x=cl(x);return x*x*(3-2*x)},out=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);return 1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)},mix=(a,b,x)=>a+(b-a)*x;
+const rnd=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)},N=n=>Math.round(n).toLocaleString('en-US');
+function P(col,f){c.fillStyle=col;c.beginPath();f();c.fill()}
+function L(col,w,pts){c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()}
+function at(x,y,s,f,r=0,a=1){if(s<=0.001||a<=0)return;c.save();c.globalAlpha*=a;c.translate(x,y);c.rotate(r);c.scale(s,s);f();c.restore()}
+function txt(s,x,y,z,col=INK,o={}){c.save();c.font=(o.f=='An'?'700 ':'')+z+'px '+(o.f||'Ka');c.textAlign=o.al||'center';c.globalAlpha*=o.a??1;if(o.sh){c.lineJoin='round';c.strokeStyle=o.sc||INK;c.lineWidth=o.sh;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y);c.restore()}
+function rr(x,y,w,h,r,col){P(col,()=>c.roundRect(x,y,w,h,r))}
+function box(x,y,w,h,r,col,lw){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.roundRect(x,y,w,h,r);c.stroke()}
+function pin(x,y,col=RED){P('rgba(0,0,0,.35)',()=>c.ellipse(x+8,y+12,17,12,.5,0,7));P(col,()=>c.arc(x,y,19,0,7));P('rgba(255,255,255,.55)',()=>c.arc(x-6,y-6,6,0,7))}
+// กระดาษติดหมุด: จุดกำเนิดกลางแผ่น
+function paper(x,y,w,h,s,f,r=0,o={}){at(x,y,s,()=>{P('rgba(6,22,24,.42)',()=>c.rect(-w/2+14,-h/2+18,w,h));P(o.col||CR,()=>c.rect(-w/2,-h/2,w,h));f();if(!o.np)pin(0,-h/2+10,o.pin)},r,o.a??1)}
+function stamp(s,x,y,z,u,col=RED,r=-.12){if(u<=0)return;c.font=z+'px Ka';const w=c.measureText(s).width+60;at(x,y,mix(1.8,1,back(u)),()=>{rr(-w/2,-z*.78,w,z*1.5,14,'rgba(251,243,223,.93)');box(-w/2,-z*.78,w,z*1.5,14,col,9);txt(s,0,z*.32,z,col)},r,cl(u*4))}
+function tick(x,y,s,ok=1){at(x,y,s,()=>{rr(-36,-36,72,72,14,ok?GRN:RED);ok?L(CR,12,[[-17,2],[-4,16],[19,-14]]):(L(CR,12,[[-15,-15],[15,15]]),L(CR,12,[[15,-15],[-15,15]]))})}
+function ne(x,y,k,col=CR){L(col,15,[[x-k,y-18],[x+k,y-18]]);L(col,15,[[x-k,y+18],[x+k,y+18]]);L(col,15,[[x+k*.5,y-46],[x-k*.5,y+46]])}
+function lines(x,y,w,n,g=34){for(let i=0;i<n;i++)rr(x,y+i*g,w*(.72+.28*rnd(i*3+x)),10,5,'rgba(22,40,43,.16)')}
+function mark(x,y,w,h,u,col='rgba(255,207,58,.75)'){if(u>0)P(col,()=>c.rect(x,y,w*out(u),h))}
+function house(x,y,s,lit,a=1,sol=0){at(x,y,s,()=>{P(lit?'#FFE0A3':'#3A5D60',()=>c.rect(-30,-34,60,36));P(lit?'#C8492F':'#2C4B4E',()=>{c.moveTo(-42,-32);c.lineTo(0,-68);c.lineTo(42,-32)});P(lit?YEL:'#254144',()=>c.rect(-11,-24,22,26));if(sol)P('#17406E',()=>{c.moveTo(8,-56);c.lineTo(32,-36);c.lineTo(14,-36);c.lineTo(-2,-50)})},0,a)}
+function coin(x,y,s=1){at(x,y,s,()=>{P('#B97400',()=>c.arc(3,5,32,0,7));P('#FFC933',()=>c.arc(0,0,32,0,7));txt('฿',0,16,44,'#8A5200')})}
+function person(x,y,s,col,load=0,helmet=0){at(x,y,s,()=>{const k=load*14;L(INK,30,[[-20,-90],[-26-k*.4,-46],[-24,-4]]);L(INK,30,[[20,-90],[30+k*.4,-46],[24,-4]]);rr(-44,-214+k,88,132-k,30,col);P('#E9B58C',()=>c.arc(0,-252+k,38,0,7));P(helmet?YEL:INK,()=>{c.arc(0,-260+k,41,Math.PI,0)});if(helmet)rr(-52,-266+k,104,12,6,YEL);const h=load?-318+k:-132;L(col,22,[[-36,-192+k],[-74,load?-250+k:-160],[-66,h]]);L(col,22,[[36,-192+k],[74,load?-250+k:-160],[66,h]])})}
+// S[i](q,t): q(k,d)=ความคืบหน้าหลังเริ่มพูดท่อน k ; b(k1,k2)=โผล่ที่ k1 หายที่ k2
+const S=[
+(q,t,b)=>{
+ const mv=ss(q(4,.5));paper(mix(540,292,mv),mix(700,690,mv),560,640,mix(1.18,.84,mv)*back(.8+t*.9),()=>{txt('แบบสำรวจราคา',0,-200,58);txt('ภาพจำลอง',0,-150,34,MUT,{f:'An'});lines(-220,-110,440,3);txt('งาน 5 กิโลวัตต์',0,50,48,INK);mark(-225,82,450,120,q(3,.5));txt('110,000',0,182,112,q(3)>0?RED:INK);txt('บาท',0,250,46,MUT)},-.035);
+ paper(784,760,540,560,.88*back(q(4,.45)),()=>{txt('ราคาโครงการ',0,-150,58);lines(-210,-112,420,2);txt('งาน 5 กิโลวัตต์',0,20,48,INK);txt('140,000',0,150,112,BLU,{a:q(5,.25)});txt('บาท',0,218,46,MUT)},.05,{pin:BLU});
+ const u=1-q(4,.3);at(540,1190,back(u),()=>{rr(-430,-68,860,136,20,RED);txt('โครงการ 50,000 ล้านบาท',0,25,72,CR)},.02);
+ at(540,1190,back(q(6,.4)),()=>{rr(-400,-85,800,170,20,YEL);txt('ส่วนต่างไปไหน?',0,32,96,INK)},-.03)},
+(q,t,b)=>{
+ const A=b(0,4),B=b(4,7),C=b(7,10),E=b(10,99);
+ paper(540,760,800,860,A,()=>{txt('แบบสำรวจความเห็น',0,-300,72);txt('การไฟฟ้า · เชียงใหม่ (ภาพจำลอง)',0,-240,42,MUT,{f:'An'});lines(-330,-195,660,3);txt('รับงาน 5 กิโลวัตต์',0,0,68,INK,{a:mix(.3,1,q(2,.3))});mark(-330,45,660,160,q(3,.5));txt('110,000 บาท',0,162,118,RED,{a:mix(.15,1,q(3,.3))});txt('ไหวไหม?',0,300,78,INK,{a:q(3,.3)})},-.02);
+ paper(540,760,920,860,B,()=>{txt('คิดเลขต่อ 1 หลัง',0,-300,70);const bar=(y,w,col,lb,v)=>{txt(lb,-400,y-22,50,INK,{al:'left'});rr(-400,y,800,100,8,'rgba(22,40,43,.1)');if(w>4)rr(-400,y,w,100,8,col);txt(v,-376,y+72,66,CR,{al:'left'})};
+  bar(-180,800,BLU,'ราคาโครงการ (รวม VAT)','140,000');bar(30,800*117.7/140*out(q(4,.8)),INK,'ราคาในแบบสำรวจ + VAT 7%',N(117700*out(q(4,.8))));
+  const g=q(6,.4);if(g>0){const x=-400+800*117.7/140;rr(x,30,800*22.3/140,100,8,RED);L(RED,8,[[x+64,140],[x+64,190],[150,215]])}at(60,290,back(g),()=>{rr(-370,-76,740,152,18,RED);txt('ต่าง ~22,300 บาท',0,32,88,CR)})},.012);
+ paper(540,760,800,860,C,()=>{txt('แบบสำรวจความเห็น',0,-300,72,MUT);lines(-330,-245,660,2);txt('110,000 บาท',0,-60,100,'#C9BFA6');lines(-330,0,660,2);at(0,150,back(q(7,.35)),()=>{tick(-300,-8,1);txt('เป็นเอกสารภายใน',-240,14,62,INK,{al:'left'})});at(0,250,back(q(8,.35)),()=>{tick(-300,-8,1);txt('ส่วนกลางยังไม่รับรอง',-240,14,62,INK,{al:'left'})});stamp('ยกเลิกแล้ว',0,-90,120,q(9,.3))},.015);
+ paper(540,760,860,860,E,()=>{txt('ไทม์ไลน์การสอบ',0,-300,72);L(MUT,10,[[-300,-170],[-300,mix(-170,190,ss(q(10,1.2)))]]);P(BLU,()=>c.arc(-300,-170,26,0,7));txt('ต้น พ.ย. 2569',-240,-178,56,INK,{al:'left'});txt('รัฐมนตรีสั่งสอบ',-240,-112,52,BLU,{al:'left'});if(q(11)>0){P(RED,()=>c.arc(-300,190,26*back(q(11,.3)),0,7));txt('24 ธ.ค. 2569',-240,182,56,INK,{al:'left',a:q(11,.3)});txt('เราค้นหาผลสอบ',-240,248,52,RED,{al:'left',a:q(11,.3)})}
+  txt('ผ่านมากว่า 7 สัปดาห์',-240,40,50,MUT,{al:'left',a:q(10,1.6)*2-1});stamp('ยังไม่พบ',190,345,92,q(12,.3))},-.012)},
+(q,t,b)=>{
+ const A=b(0,4),B=b(4,6),C=b(6,12),E=b(12,15),F=b(15,99);
+ paper(540,760,900,860,A,()=>{txt(q(2)>0?'บริษัทที่ผ่านเกณฑ์':'สส. ฝ่ายค้านแถลง',0,-300,70);if(!(q(2)>0)){txt('2 พ.ย. 2569',0,-60,110,RED,{a:q(1,.3)});txt('ตั้งข้อสังเกต 2 เรื่อง',0,60,64,INK,{a:q(1,.6)})}at(0,-190,1,()=>txt('ราว 60 แห่ง',0,40,110,RED,{a:q(2,.3)}));const m=ss(q(3,.8));for(let i=0;i<60;i++){const x=-370+(i%12)*67,y=-70+Math.floor(i/12)*76,u=cl(q(2,.9)*1.6-i/100);if(u<=0)continue;const g=i%6,h=Math.floor(i/6),tx=-270+(g%3)*270+(h%5-2)*32,ty=60+(g>2?210:0)+(h>4?40:0);at(mix(x,tx,m),mix(y,ty,m),back(u*2)*mix(1,.55,m),()=>{rr(-24,-30,48,60,5,BLU);for(let k=0;k<4;k++)rr(-14+(k%2)*17,-20+(k>>1)*20,10,12,2,YEL)})}if(m>0){c.globalAlpha*=m;for(let g=0;g<6;g++){const X=-270+(g%3)*270,Y0=g>2?210:0;L(RED,8,[[X-100,Y0+30],[X,Y0-35],[X+100,Y0+30],[X+100,Y0+125],[X-100,Y0+125],[X-100,Y0+30]])}txt('ที่อยู่ซ้ำกัน (ภาพจำลอง)',0,398,44,RED)}},-.015);
+ paper(540,760,900,860,B,()=>{txt('ผู้ถือหุ้นไขว้กัน',0,-300,70);txt('กว่า 120 แห่ง',0,-150,110,RED);const p=i=>{const r=i<30?90:i<70?165:235,a=i*2.399+Math.sin(t*.3)*.06;return[Math.cos(a)*r*1.6,140+Math.sin(a)*r*.95]};const u=q(5,1.2);for(let i=0;i<120;i++){if(u*120>i){const a=p(i),d=p((i*7+13)%120);L('rgba(219,58,43,.38)',3,[a,d])}}for(let i=0;i<120;i++){const a=p(i),z=back(q(4,.9)*2-i/120);if(z>0)P(INK,()=>c.arc(a[0],a[1],Math.max(0,12*z),0,7))}},.015);
+ paper(540,760,900,860,C,()=>{txt('ตอนขึ้นทะเบียน ตรวจอะไร',0,-290,66);[['การเงิน',9,1],['วิศวกร',10,1],['ผลงาน',11,1],['ใครถือหุ้น',8,0]].forEach(([s,k,ok],i)=>{const y=-160+i*140;box(-356,y-36,72,72,14,INK,6);tick(-320,y,back(q(k,.3)),ok);txt(s,-240,y+24,72,ok?INK:RED,{al:'left',a:mix(.3,1,q(k,.25))});if(!ok)txt('ไม่ได้ตรวจ',400,y+22,58,RED,{al:'right',a:q(k,.3)});if(i<3)L('rgba(22,40,43,.12)',4,[[-370,y+70],[370,y+70]])})},-.01);
+ paper(540,760,900,820,E,()=>{txt('นายกฯ ยืนยัน',0,-270,66,MUT);txt('“ไม่ล็อกสเปก”',0,-110,124,BLU);L('rgba(22,40,43,.15)',5,[[-360,-30],[360,-30]]);at(0,100,back(q(13,.35)),()=>txt('มีชื่อในรายชื่อ',0,20,80));at(0,240,back(q(14,.35)),()=>{rr(-330,-72,660,150,18,BLU);ne(-190,2,46);txt('ได้งาน',50,38,104,CR)})},.012,{pin:BLU});
+ paper(540,760,900,820,F,()=>{txt('ต้องพูดให้ชัด',0,-270,66,MUT);at(0,-110,back(q(16,.3)),()=>txt('ถือหุ้นไขว้',0,30,130));at(0,60,back(q(17,.3)),()=>{rr(-330,-80,660,166,18,GRN);ne(-150,3,52);txt('โกง',60,42,120,CR)});at(0,280,back(q(18,.35)),()=>txt('แต่ประชาชนมีสิทธิ์ถาม',0,0,74,RED))},-.012)},
+(q,t,b)=>{
+ paper(540,520,940,330,back(q(0,.4)),()=>{const f=q(3,.3);txt(f>0?'50,000 ล้าน ÷ 75,000':'งบทั้งโครงการ',0,-60,f>0?66:62,f>0?INK:MUT);if(!f){txt('50,000 ล้านบาท',0,62,112,INK,{a:q(1,.3)});}else txt('= ~'+N(666000*out(q(4,1.3)))+' หลัง',0,68,112,GRN,{a:q(4,.2)});if(!f)stamp('เงินกู้',330,-85,72,q(2,.3))},-.012);
+ const n=66.67*out(q(4,1.3));for(let i=0;i<100;i++){const x=117+(i%10)*94,y=800+Math.floor(i/10)*50,u=back(q(0,1.1)*2-i/100);if(u>0)house(x,y,.66*u,n>i+.3,i>=67&&q(5)>0?.65+.35*Math.sin(t*5):1)}
+ txt('1 หลังในภาพ = 10,000 หลังจริง',540,728,38,CR,{f:'An',a:q(3,.4)*.85});
+ stamp('เป้า 1 ล้าน · ขาดราว 334,000',540,1190,60,q(5,.3)*(1-q(6,.25)),RED,-.03);
+ at(540,1212,back(q(6,.4)),()=>{rr(-440,-72,880,144,20,YEL);txt(q(7)>0?'“เงินหมด ค่อยขอเพิ่ม”':'ถ้าเงินหมด…',0,28,80,INK)},.02)},
+(q,t,b)=>{
+ const l=cl(q(4,.4)*.55+q(8,.35)*.45),sh=q(8)>0?Math.sin(t*38)*3*(1-q(8,1.6)):0;
+ at(540,1290,1,()=>{rr(-520,0,1040,26,8,'#12302F')});
+ at(250,1290,1.15,()=>{house(0,0,3.7,1,1,q(2)>0);});
+ at(250,960,back(q(3,.35)),()=>{rr(-190,-62,380,124,18,GRN);txt('จ่าย ~0 บาท',0,24,64,CR)},-.02);
+ person(760+sh,1290,1.3,'#E9792B',l,1);
+ at(760+sh,1290-318*1.3+l*18-22,1,()=>{
+  at(0,0,back(q(4,.4)),()=>{for(let k=0;k<3;k++){rr(-190,-46-k*50,380,44,5,'#17406E');for(let j=1;j<6;j++)L('#7FB6DF',3,[[-190+j*63,-44-k*50],[-190+j*63,-4-k*50]])}txt('ค่าของ ออกก่อน',0,-168,56,CR,{sh:14})});
+  at(0,-230,back(q(5,.4)),()=>{const z=mix(1,.8,q(6,.5));at(0,0,z,()=>{rr(-200,-150,400,150,18,'#8A5A34');rr(-200,-150,400,24,10,'#6E4526');txt(q(6)>0?'30,000':'50,000',0,-34,92,CR)});txt('เงินค้ำประกันต่อหลัง',0,-172,48,CR,{sh:14})})});
+ paper(540,470,900,230,back(q(0,.35)*(1-q(4,.25))),()=>{txt('ช่างแถวบ้าน',0,-8,72);txt('ได้งานไหม?',0,82,82,RED,{a:q(1,.25)})},-.015);
+ stamp('ยังแบกไม่ไหว',290,690,78,q(8,.3),RED,-.09)},
+(q,t,b)=>{
+ const y20=q(5)>0?20*out(q(5,1.1)):q(4)>0?1:0,v=q(6)>0?75600:y20*3780,tl=q(6)>0?ss(q(6,.7))*.075+Math.sin(t*2.2)*.006*q(6):mix(-.16,-.02,y20/20)*ss(q(2,.6));
+ at(540,1290,1,()=>{rr(-230,-20,460,40,12,'#12302F');rr(-16,-620,32,610,8,'#C9A44C');P('#C9A44C',()=>c.arc(0,-630,34,0,7))});
+ at(540,660,1,()=>{rr(-370,-13,740,26,12,'#E3C06A')},tl);
+ const pan=(s,f)=>{const x=540+s*360*Math.cos(tl),y=660+s*360*Math.sin(tl);L('#E3C06A',6,[[x-150,y+330],[x,y],[x+150,y+330]]);at(x,y+330,1,()=>{f();P('#C9A44C',()=>{c.moveTo(-180,0);c.lineTo(180,0);c.quadraticCurveTo(0,90,-180,0)})})};
+ pan(-1,()=>at(0,0,back(q(2,.4)),()=>{rr(-125,-190,250,186,8,'#17406E');for(let j=1;j<4;j++)L('#7FB6DF',4,[[-125+j*62,-186],[-125+j*62,-8]]);L('#7FB6DF',4,[[-122,-98],[122,-98]])}));
+ pan(1,()=>{const n=Math.round(y20);for(let i=0;i<n;i++)coin(-96+(i%4)*64,-30-Math.floor(i/4)*42,.95)});
+ paper(270,470,440,230,back(q(2,.4)),()=>{txt('ได้เงินติดโซลาร์',0,-28,50);txt('75,000',0,80,104,BLU)},-.03,{pin:BLU});
+ paper(810,470,440,230,back(q(3,.4)),()=>{txt(q(6)>0?'ไม่ได้ค่าไฟ 20 ปี':'ไม่รับเงินช่วยค่าไฟ',0,-28,q(6)>0?50:45);txt(q(6)>0?N(75600*mix(.9,1,out(q(6,.5)))):q(5)>0?'× 20 ปี':q(4)>0?'315 /เดือน':'?',0,80,q(6)>0?104:84,RED)},.03);
+ at(540,700,back(q(0,.35)*(1-q(2,.25))),()=>{rr(-430,-150,860,300,24,CR);txt('คนถือบัตรสวัสดิการ',0,-24,84);txt('ได้จริงไหม?',0,96,96,RED,{a:q(1,.25)})},-.02);
+ at(540,1190,back(q(7,.4)),()=>{rr(-430,-76,860,152,20,RED);txt('75,600 > 75,000',0,32,92,CR)},-.02)},
+(q,t,b)=>{
+ const A=b(0,4),B=b(4,99);
+ paper(540,760,900,800,A,()=>{const u=q(2,.5);txt(u>0?'เงินกู้ก้อนนี้':'ช่วยลดค่าไฟได้จริง',0,-240,u>0?88:84,u>0?RED:GRN);const hs=()=>house(0,170,mix(4.2,2.4,ss(u)),1,1,1);if(!u)hs();if(u>0)for(const back_ of[1,0]){if(!back_)hs();for(let k=0;k<8;k++){const a=k/8*6.283+t*.3,m=q(3,.6);if((Math.sin(a)<0)!=!!back_)continue;person(Math.cos(a)*330,190+Math.sin(a)*75,.42*back(q(2,.5)),['#E9792B',BLU,GRN,'#8E5BA6'][k%4]);if(m>0){const p=(t*.7+k/8)%1;coin(Math.cos(a)*330*(1-p),110+Math.sin(a)*75*(1-p)-60*Math.sin(p*3.14),.7*m)}}}txt(u>0?'คนไทยช่วยกันใช้คืน':'สำหรับหลายบ้าน',0,365,62,INK,{a:u>0?q(3,.3):q(1,.3)})},-.012);
+ [['ผลสอบ',5,-.03],['รายชื่อคนได้งาน',6,.02],['จำนวนบ้านที่ติดเสร็จจริง',7,-.015]].forEach(([s,k,r],i)=>paper(540,500+i*245,900,205,B*mix(.94,1,back(q(k,.35))),()=>{const on=q(k,.25);box(-405,-52,120,120,16,on?RED:MUT,8);txt('?',-345,44,104,on?RED:MUT,{a:on?.75+.25*Math.sin(t*4+i):.5});txt(s,-250,34,i==2?58:74,INK,{al:'left',a:on})},r));
+ at(540,1220,back(q(8,.4)),()=>{rr(-430,-72,860,144,20,YEL);txt('ข้อไหนก่อน? คอมเมนต์ 1 · 2 · 3',0,24,58,INK)},.012);
+ if(q(8)>0)for(let i=0;i<3;i++)at(940,440+i*245,back(q(8,.4)-i*.1),()=>{P(RED,()=>c.arc(0,0,46,0,7));txt(''+(i+1),0,23,64,CR)})}
+];
+// ป้ายบอกชนิดข้อมูล + ที่มา: [ท่อน, ป้าย, สี, ที่มา]
+const Y='#FFCF3A',TG=[
+ [[0,'คำถาม',CR,'ข้อมูล ณ 24 ธ.ค. 2569'],[3,'ข้อกล่าวหา',RED,'ที่มา: เดลินิวส์ · ราคาในแบบสำรวจ ก่อน VAT'],[6,'คำถาม',CR,'']],
+ [[0,'ข้อเท็จจริง',GRN,'ที่มา: เดลินิวส์ · ประชาไท'],[4,'คิดเลขเอง',Y,'140,000 − (110,000 × 1.07) · อาจมีค่าบริหาร/ประกันรวมอยู่'],[7,'คำชี้แจง',BLU,'ที่มา: กฟภ. ผ่านประชาไท พ.ย. 2569'],[10,'ข้อเท็จจริง',GRN,'ที่มา: ไทยโพสต์ · สยามรัฐ พ.ย. 2569'],[11,'เราค้นเอง',Y,'ค้นจากข่าวออนไลน์ ณ 24 ธ.ค. 2569']],
+ [[0,'ข้อกล่าวหา',RED,'ที่มา: แถลงข่าว 2 พ.ย. 2569 · ไทยรัฐ'],[6,'คำชี้แจง',BLU,'ที่มา: รมช.มหาดไทย · สยามรัฐ'],[12,'คำชี้แจง',BLU,'ที่มา: ประชาไท 28 ต.ค. 2569'],[15,'หมายเหตุ',CR,'ยังไม่มีผลสอบที่ยืนยันว่ามีการทุจริต']],
+ [[0,'คิดเลขเอง',Y,''],[1,'ข้อเท็จจริง',GRN,'ที่มา: ฐานเศรษฐกิจ · Thai PBS World'],[3,'คิดเลขเอง',Y,'คิดกรณีทุกหลังได้เต็ม 75,000 บาท'],[5,'ข้อเท็จจริง',GRN,'ที่มา: ไทยโพสต์ ธ.ค. 2569'],[6,'คำชี้แจง',BLU,'ที่มา: The Nation · Thai PBS World']],
+ [[0,'คำถาม',CR,''],[2,'ข้อเท็จจริง',GRN,'กรณีราคาไม่เกิน 75,000 บาท · ที่มา: MEA'],[4,'ข้อวิจารณ์',RED,'ที่มา: ทีมเศรษฐกิจ ปชป. · The Standard'],[5,'ข้อเท็จจริง',GRN,'ที่มา: มติ ครม. ธ.ค. 2569'],[7,'ข้อวิจารณ์',RED,'ที่มา: ทีมเศรษฐกิจ ปชป. · The Standard']],
+ [[0,'คำถาม',CR,''],[2,'ตามข่าว ต.ค. 2569',GRN,'ที่มา: Sanook · แนวหน้า · เช็กเงื่อนไขล่าสุด PEA 1129 / MEA 1130'],[6,'คิดเลขเอง',Y,'315 × 12 × 20 · ยังไม่หักค่าไฟที่โซลาร์ช่วยประหยัด']],
+ [[0,'สรุป',CR,''],[8,'คุณว่าไง',Y,'ข้อมูล ณ 24 ธ.ค. 2569']]];
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;{const g=bg.getContext('2d'),a=g.createRadialGradient(540,720,120,540,760,1150);a.addColorStop(0,'#2F6265');a.addColorStop(.6,BG);a.addColorStop(1,'#0E2527');g.fillStyle=a;g.fillRect(0,0,W,H)}
+const vg=c.createLinearGradient(0,1290,0,1400);vg.addColorStop(0,'rgba(9,26,28,0)');vg.addColorStop(1,'rgba(9,26,28,.94)');
+const yT=x=>330+70*Math.sin(x*.0031)+40*Math.sin(x*.0077);
+window.__draw=t=>{let i=0;while(i<D.lines.length-1&&t>=D.lines[i+1].start-.28)i++;const st=i?D.lines[i].start-.28:0,m=i?ss((t-st)/.62):1,cam=mix((i-1)*SX,i*SX,m);
+ c.drawImage(bg,0,0);
+ // จุดหมุดบนกระดาน เลื่อนช้ากว่าเพื่อให้มีมิติ
+ for(let k=0;k<13;k++)for(let j=0;j<16;j++)P('rgba(255,255,255,.05)',()=>c.arc(((k*100-cam*.6)%1300+1300)%1300-60,60+j*120,5,0,7));
+ // ด้ายแดงโยงทุกฉาก
+ c.save();c.lineCap='round';for(const[o,col,w]of[[10,'rgba(0,0,0,.3)',9],[0,RED,8]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let x=-20;x<=W+20;x+=20){const X=x+cam;if(X<200)continue;const y=yT(X)+o;x==-20||X<220?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}c.restore();
+ for(const j of i&&m<1?[i-1,i]:[i]){const l=D.lines[j],q=(k,d=.001)=>k>=l.cues.length?0:cl((t-l.cues[k]+.08)/d),b=(k1,k2)=>{const a=k1==0?cl((t-(j?l.start-.2:-1))/.4):q(k1,.4),e=q(k2,.22);return back(a)*(1-e)};c.save();c.translate(j*SX-cam,0);S[j](q,t,b);c.restore()}
+ c.fillStyle=vg;c.fillRect(0,1290,W,H-1290);
+ const l=D.lines[i],w=l.cap;let k=0;while(k<w.length-1&&t>=l.cues[k+1]-.04)k++;const a=cl((t-l.cues[k])/.12+.55);
+ c.font='700 74px An';const mw=c.measureText(w[k]).width,z=mw>940?74*940/mw:74;txt(w[k],540,1462-(1-a)*12,z,/\d|ไม่|ส่วนต่าง|ผลสอบ|เงินกู้/.test(w[k])?YEL:'#FFFFFF',{f:'An',a});
+ const T=TG[i];let g=T[0];for(const e of T)if(t>=l.cues[e[0]]-.08)g=e;if(g[3])txt(g[3],540,1530,32,'rgba(255,255,255,.8)',{f:'An'});
+ const p=back(cl((t-l.cues[g[0]]+.08)/.25+(t<.3?1:0)));c.font='44px Ka';const gw=c.measureText(g[1]).width+70,dk=g[2]==CR||g[2]==Y;at(540,268,mix(.8,1,p),()=>{rr(-gw/2,-38,gw,76,38,g[2]);txt(g[1],0,16,44,dk?INK:CR)});
+ txt('เล่าไม่รู้บ้าง...รู้บ้าง',540,196,38,CR,{sh:10})};
+Promise.all([document.fonts.load('80px Ka','กขธ0'),document.fonts.load('700 74px An','กขธ0')]).then(()=>{__draw(0);window.__ready=true});
+</script>
