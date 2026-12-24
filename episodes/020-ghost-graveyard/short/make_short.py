@@ -1,6 +1,6 @@
 """020 ป่าช้า ฉบับสั้น 9:16 -> timing.json, sfx.wav, voice.wav (ถ้ามีเสียง), film.html
 
-เสียงพากย์: วางไฟล์ ElevenLabs (Duang, jucSqawHKM1rUNf78oZQ, eleven_v4) ที่ voice/01.mp3 ... voice/09.mp3
+เสียงพากย์: วางไฟล์ ElevenLabs (Mogul, k4CUDwtFMTKqVsr4eWgx, eleven_v4) ที่ voice/01.mp3 ... voice/09.mp3
 แล้วรันซ้ำ ภาพ ซับ และเสียงประกอบจะเลื่อนตามเสียงจริงเอง ไม่มีไฟล์เสียง = ใช้เวลาประมาณ
   python make_short.py
   node ~/.claude/skills/motion-kit/render/render.mjs film.html out.mp4 --sfx sfx.wav [--voice voice.wav] --loudnorm
@@ -10,7 +10,8 @@ from pathlib import Path
 import numpy as np
 
 H = Path(__file__).resolve().parent
-SR, LEAD, GAP, TAIL = 48000, 0.5, 0.35, 2.6
+SR, LEAD, GAP, TAIL = 48000, 0.4, 0.3, 2.6
+TEMPO = 1.08     # เร่งเสียงเล็กน้อยให้คลิปไม่เกิน 1 นาที
 LINES = [
     "เขาหายไปสามวัน แต่ในความทรงจำ ผ่านไปแค่ห้านาที",
     "หมู่บ้านดอนไผ่ มีกฎข้อเดียว ห้ามเข้าป่าช้า หลังหกโมงเย็น",
@@ -22,11 +23,17 @@ LINES = [
     "เช้าวันต่อมา เขาตื่นหน้าประตูวัด เพื่อนบอกว่า มึงหายไปสามวันแล้วนะ",
     "ในมือเขา กำธงแดงผืนเดิมไว้แน่น ผืนที่เขาปักทิ้งไว้ ที่หลุม",
 ]
+# วินาทีที่แต่ละท่อน (คั่นด้วยช่องว่าง) เริ่มพูดในไฟล์เสียงชุดปัจจุบัน จากเวลาของคำที่ ElevenLabs ส่งมา
+# ถ้าสร้างเสียงใหม่ ต้องแก้ตัวเลขชุดนี้ด้วย
+CUES = [
+    [.08, 2.08, 3.60], [.16, 1.68, 3.12, 4.64], [.08, 1.64, 2.88, 4.12], [.16, 1.52, 3.28, 4.64], [.08, 2.40, 3.51, 4.24],
+    [.16, 1.44, 2.76, 4.64, 5.84], [.08, 1.28, 2.64, 4.16, 5.92], [.16, 1.60, 3.16, 4.28], [.16, 1.36, 3.76, 5.52],
+]
 FONTS = {"Anuphan.ttf": "anuphan/Anuphan%5Bwght%5D.ttf", "Chonburi.ttf": "chonburi/Chonburi-Regular.ttf"}
 
 
 def decode(p):
-    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"])
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(p), "-af", f"atempo={TEMPO}", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"])
     return np.frombuffer(raw, "<f4").astype(float)
 
 
@@ -51,6 +58,8 @@ for i, text in enumerate(LINES):
     x = decode(files[i]) if real else None
     d = len(x) / SR if real else len(text.replace(" ", "")) / 13 + text.count(" ") * .22
     rows.append({"text": text, "start": round(t, 3), "end": round(t + d, 3)})
+    if real:
+        rows[-1]["cues"] = [round(t + c / TEMPO, 3) for c in CUES[i]]
     clips.append((t, x))
     t += d + GAP
 total = round(rows[-1]["end"] + TAIL, 2)
@@ -97,10 +106,10 @@ drone = (np.sin(2 * np.pi * 48 * T) + .6 * np.sin(2 * np.pi * 50.7 * T) + .3 * n
 silence = gate(E[4] - .1, S[5] + .1, .05)
 mix += (drone * .13 * (1 - silence) * (1 - .75 * gate(S[7], E[7], .5)))[:, None]
 cricket = np.sin(2 * np.pi * 4300 * T) * (np.sin(2 * np.pi * 27 * T) > 0) * (np.sin(2 * np.pi * 1.3 * T) > -.2)
-mix += (cricket * .022 * gate(S[1] - .3, at(3, .55), .08))[:, None]          # จิ้งหรีดหยุดกึกกลางฉาก 4
+mix += (cricket * .022 * gate(S[1] - .3, at(3, .58), .08))[:, None]          # จิ้งหรีดหยุดกึกกลางฉาก 4
 mix += (band(N, 200, 700) * .05 * gate(S[3], E[6], 1))[:, None]              # ลม
 put(at(0, .75), thud(45, 1), .7)
-put(at(1, .72), bell(210), .3)
+put(at(1, .80), bell(210), .3)
 for k in range(6): put(S[3] + .2 + k * .62, leaf(), .10, -.3 if k % 2 else .3)
 put(at(4, .12), thud(80, .4), .7)
 for k in range(5): put(at(5, .42 + k * .125), leaf(), .22 + k * .07, -.7 + k * .17); put(at(5, .42 + k * .125), thud(50, .3), .15 + k * .05)
