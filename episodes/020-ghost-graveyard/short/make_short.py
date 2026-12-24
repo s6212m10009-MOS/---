@@ -115,7 +115,7 @@ put(at(4, .12), thud(80, .4), .7)
 for k in range(5): put(at(5, .42 + k * .125), leaf(), .22 + k * .07, -.7 + k * .17); put(at(5, .42 + k * .125), thud(50, .3), .15 + k * .05)
 q = tt(1.1); put(S[6] - .02, band(len(q), 900, 5200) * np.exp(-q * 5) * .5 + thud(38, 1.1), .6)
 b = S[6] + .9
-while b < E[6]: put(b, heart(), .5); b += .85
+while b < E[6]: put(b, heart(), .5 if b < rows[6].get("cues", [0] * 3 + [E[6]])[3] - .3 else .16); b += .85
 put(S[7], bell(420), .16); put(S[7] + .1, bell(630), .08)
 for k in range(7): q = tt(.13); put(S[7] + .5 + k * .43 + rng.random() * .2, np.sin(2 * np.pi * (2700 * q + 900 * np.sin(2 * np.pi * 9 * q) / 57)) * np.sin(np.pi * q / .13), .035, rng.uniform(-.6, .6))
 put(at(8, .72), thud(45, 1), .7); put(E[8] + .6, heart(), .8); put(E[8] + 1.5, heart(), .8)
