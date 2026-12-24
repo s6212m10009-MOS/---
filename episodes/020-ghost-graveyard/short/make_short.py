@@ -69,6 +69,8 @@ if real:
     v = np.zeros(N)
     for at, x in clips:
         k = int(at * SR); x = x[:N - k]; v[k:k + len(x)] += x
+    k = int((rows[6]["cues"][3] - .1) * SR); e = int(rows[6]["end"] * SR)
+    v[k:e] = np.clip(v[k:e] * 2, -.95, .95)      # ประโยคกระซิบเบากว่าปกติ เพิ่ม 6 dB
     save(H / "voice.wav", v)
 
 # ---- เสียงประกอบ (สังเคราะห์เอง ไม่มีลิขสิทธิ์คนอื่น) ----
@@ -119,6 +121,7 @@ while b < E[6]: put(b, heart(), .5 if b < rows[6].get("cues", [0] * 3 + [E[6]])[
 put(S[7], bell(420), .16); put(S[7] + .1, bell(630), .08)
 for k in range(7): q = tt(.13); put(S[7] + .5 + k * .43 + rng.random() * .2, np.sin(2 * np.pi * (2700 * q + 900 * np.sin(2 * np.pi * 9 * q) / 57)) * np.sin(np.pi * q / .13), .035, rng.uniform(-.6, .6))
 put(at(8, .72), thud(45, 1), .7); put(E[8] + .6, heart(), .8); put(E[8] + 1.5, heart(), .8)
+if real: mix *= (1 - .6 * gate(rows[6]["cues"][3] - .2, E[6], .3))[:, None]   # หรี่ฉากหลังให้ได้ยินเสียงกระซิบ
 mix *= np.minimum(1, (total - T) / .25)[:, None]
 save(H / "sfx.wav", mix)
 
